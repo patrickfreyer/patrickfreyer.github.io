@@ -186,6 +186,12 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('[data-reveal], .rows .row').forEach((el) => io.observe(el));
 
+// Ghost maps: their fade-and-draw cycle runs only while they are on screen
+const ghostIo = new IntersectionObserver((entries) => {
+  for (const en of entries) en.target.classList.toggle('on', en.isIntersecting);
+}, { threshold: 0 });
+document.querySelectorAll('.ghost').forEach((el) => ghostIo.observe(el));
+
 // Arriving with a project anchor (#p-WRW): open that row
 if (location.hash.startsWith('#p-')) { const pc = document.querySelector<HTMLElement>(`${location.hash} .postcard`); if (pc && window.matchMedia('(min-width: 761px)').matches) window.setTimeout(() => turn(pc, true), 600); }
 

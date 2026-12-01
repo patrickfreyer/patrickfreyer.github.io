@@ -10,7 +10,8 @@ import about from '../data/about.yaml';
 import social from '../data/social.yaml';
 import heroLocations from '../data/heroLocations.yaml';
 import flightRoutes from '../data/flightRoutes.yaml';
-import { prepare, summary, MONTHS } from '../flights/data';
+import { prepare, summary, edges, MONTHS } from '../flights/data';
+import GhostMap from '../components/GhostMap.astro';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '@fontsource/instrument-serif/latin-400.css';
@@ -54,6 +55,22 @@ const palette = [
   { k: 'Section', t: 'Contact', s: 'Get in touch', href: '#contact', code: '§', ext: false },
 ];
 
+// Background maps: real routes from the flight log, grouped by where they sit on the map.
+type Pt = [number, number];
+const ll = (p: { lon: number; lat: number }): Pt => [p.lon, p.lat];
+const routeEdges = edges(flights).sort((a, b) => b.count - a.count);
+const inBox = (p: { lon: number; lat: number }, [w, s2, e, n]: number[]) => p.lon >= w && p.lon <= e && p.lat >= s2 && p.lat <= n;
+const pick = (f: (e: (typeof routeEdges)[number]) => boolean, n: number) => routeEdges.filter(f).slice(0, n).map((e) => [ll(e.a), ll(e.b)]);
+const EU = [-12, 34, 32, 62], US = [-126, 24, -66, 50];
+const ghost = {
+  hero: pick((e) => e.a.name === 'Denver' || e.b.name === 'Denver', 14),
+  board: pick((e) => inBox(e.a, EU) && inBox(e.b, EU), 18),
+  world: pick(() => true, 36),
+  atlantic: pick((e) => (inBox(e.a, EU) && inBox(e.b, US)) || (inBox(e.a, US) && inBox(e.b, EU)), 10),
+  america: pick((e) => inBox(e.a, US) && inBox(e.b, US), 16),
+};
+const den: Pt = [-104.99, 39.74];
+const dotsOf = (r: Pt[][]) => [...new Map(r.flat().map((p) => [p.join(), p])).values()];
 
 const NAME = ['PATRICK', 'FREYER'];
 ---
@@ -84,6 +101,7 @@ const NAME = ['PATRICK', 'FREYER'];
 
   <main>
     <section class="hero" aria-labelledby="name">
+      <GhostMap view="globe" place="gm-hero" routes={ghost.hero} dots={[den, ...dotsOf(ghost.hero)]} />
       <div class="board-strip">
         <span>Departures</span>
         <span class="dim">Denver · DEN</span>
@@ -137,6 +155,8 @@ const NAME = ['PATRICK', 'FREYER'];
     </section>
 
     <section id="board" class="board" data-reveal aria-labelledby="board-title">
+      <GhostMap view="europe" place="gm-board" routes={ghost.board} dots={dotsOf(ghost.board)} delay={7} />
+      <GhostMap view="america" place="gm-board2" routes={ghost.america} dots={dotsOf(ghost.america)} delay={19} />
       <div class="board-head">
         <h2 id="board-title"><span class="kicker">Postcards</span> From the places I build</h2>
         <div class="filters" role="group" aria-label="Filter projects">
@@ -188,6 +208,7 @@ const NAME = ['PATRICK', 'FREYER'];
     </section>
 
     <section class="pass-wrap" data-reveal aria-label="Flight log">
+      <GhostMap view="world" place="gm-pass" routes={ghost.world} delay={3} />
       <a class="pass" href="/flights/" data-tilt>
         <div class="pass-main">
           <div class="pass-top"><span>Boarding pass</span><span class="dim">Flight log · 2000 to {last.year}</span></div>
@@ -217,6 +238,7 @@ const NAME = ['PATRICK', 'FREYER'];
     </section>
 
     <section id="about" class="about" data-reveal aria-labelledby="about-title">
+      <GhostMap view="atlantic" place="gm-about" routes={ghost.atlantic} dots={dotsOf(ghost.atlantic)} delay={11} />
       <img src="/assets/profile.png" alt="A marble bust of Patrick Freyer" width="975" height="926" loading="lazy" />
       <div>
         <h2 id="about-title"><span class="kicker">About</span> The pilot</h2>

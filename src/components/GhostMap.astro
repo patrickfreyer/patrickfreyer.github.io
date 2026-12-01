@@ -1,0 +1,107 @@
+---
+/**
+ * A faint map that fades in, draws itself, holds and fades out behind a section of the home page.
+ * Everything is projected at build time with d3-geo, so the page ships plain SVG paths and CSS.
+ * The cycle runs only while the section is on screen (home.ts adds .on) and never under reduced motion.
+ */
+import { readFileSync } from 'node:fs';
+import { geoPath, geoGraticule10, geoGraticule, geoOrthographic, geoConicConformal, geoNaturalEarth1, geoAlbers, type GeoProjection } from 'd3-geo';
+import { feature } from 'topojson-client';
+
+type Pt = [number, number];
+interface Props {
+  view: 'globe' | 'europe' | 'world' | 'atlantic' | 'america';
+  routes?: Pt[][];          // [from, to] pairs, drawn as great-circle arcs
+  dots?: Pt[];              // small markers that pulse once the land has drawn
+  place: string;            // positioning class from home.css (gm-hero, gm-board, ...)
+  delay?: number;           // seconds; staggers the cycles so sections never pulse together
+}
+const { view, routes = [], dots = [], place, delay = 0 } = Astro.props;
+
+const topo = JSON.parse(readFileSync(new URL('../../public/assets/data/countries-110m.json', import.meta.url), 'utf8'));
+const land = feature(topo, topo.objects.land) as any;
+const countries = feature(topo, topo.objects.countries) as any;
+
+const W = 1200, H = 800;
+let proj: GeoProjection;
+let grat: any = geoGraticule().step([20, 20])();
+let sphere = false;
+let borders = false;
+switch (view) {
+  case 'globe':
+    proj = geoOrthographic().rotate([102, -30]).scale(390).translate([W / 2, H / 2]).clipAngle(90);
+    sphere = true; grat = geoGraticule().step([15, 15])(); break;
+  case 'atlantic':
+    proj = geoOrthographic().rotate([40, -38]).scale(380).translate([W / 2, H / 2]).clipAngle(90);
+    sphere = true; grat = geoGraticule().step([15, 15])(); break;
+  case 'europe':
+    proj = geoConicConformal().rotate([-10, 0]).parallels([40, 60]).center([0, 50]).scale(1100).translate([W / 2, H / 2]);
+    borders = true; break;
+  case 'america':
+    proj = geoAlbers().scale(1150).translate([W / 2, H / 2]);
+    borders = true; break;
+  default:
+    grat = geoGraticule().extent([[-179.99, -80], [179.99, 80]]).step([20, 20])();
+    proj = geoNaturalEarth1().scale(215).translate([W / 2, H / 2]);
+}
+proj.clipExtent([[-20, -20], [W + 20, H + 20]]).precision(2);
+const raw = geoPath(proj).digits(1);
+// Simplify each projected ring (Douglas-Peucker, ~1.5px): drawn this faint, detail below that is invisible and only adds bytes.
+const TOL = 1.5;
+const simplify = (pts: Pt[]): Pt[] => {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack: [number, number][] = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    const [ax, ay] = pts[a], [bx, by] = pts[b];
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+    let far = -1, max = TOL;
+    for (let i = a + 1; i < b; i++) {
+      // a closed ring starts and ends on the same point: measure from that point instead of a line
+      const d = len ? Math.abs(dy * (pts[i][0] - ax) - dx * (pts[i][1] - ay)) / len : Math.hypot(pts[i][0] - ax, pts[i][1] - ay);
+      if (d > max) { max = d; far = i; }
+    }
+    if (far > 0) { keep[far] = 1; stack.push([a, far], [far, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+};
+const path = (o: any): string => (raw(o) ?? '').split('M').filter(Boolean).map((seg) => {
+  const closed = seg.endsWith('Z');
+  const pts = (closed ? seg.slice(0, -1) : seg).split('L').map((p) => p.split(',').map(Number) as Pt);
+  const out = simplify(pts);
+  if (closed && out.length < 3) return '';
+  return 'M' + out.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join('L') + (closed ? 'Z' : '');
+}).join('');
+const landD = path(land) ?? '';
+const gratD = path(grat) ?? '';
+const sphereD = sphere ? path({ type: 'Sphere' } as any) ?? '' : '';
+const bordersD = borders
+  ? countries.features.map((f: any) => path(f) ?? '').filter(Boolean)
+  : [];
+// Routes as flight-map arcs: a quadratic curve between the projected ends, bowed by its length.
+const seen = (pt: Pt) => !!raw({ type: 'Point', coordinates: pt } as any); // false behind the globe or off the frame
+const arc = ([a, b]: Pt[]) => {
+  if (!seen(a) || !seen(b)) return '';
+  const p = proj(a), q = proj(b);
+  if (!p || !q) return '';
+  const [x1, y1] = p, [x2, y2] = q, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 4) return '';
+  const bow = Math.min(.28 * len, 160), s = dx < 0 ? -1 : 1;
+  const cx = (x1 + x2) / 2 + (dy / len) * bow * s, cy = (y1 + y2) / 2 - (Math.abs(dx) / len) * bow;
+  return `M${x1.toFixed(0)},${y1.toFixed(0)}Q${cx.toFixed(0)},${cy.toFixed(0)} ${x2.toFixed(0)},${y2.toFixed(0)}`;
+};
+const arcs = routes.map(arc).filter(Boolean);
+const marks = dots.filter(seen).map((d) => proj(d)).filter((p): p is Pt => !!p && p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H);
+---
+
+<div class={`ghost ${place}`} aria-hidden="true" style={`--gd:${delay}s`}>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" focusable="false">
+    {sphereD && <path class="g-sphere" d={sphereD} pathLength="1" />}
+    <path class="g-grat" d={gratD} />
+    {bordersD.length > 0 && <path class="g-border" d={bordersD.join('')} />}
+    <path class="g-land" d={landD} pathLength="1" />
+    {arcs.map((d, i) => <path class="g-arc" d={d} pathLength="1" style={`--i:${i}`} />)}
+    {marks.map(([x, y], i) => <circle class="g-dot" cx={x.toFixed(1)} cy={y.toFixed(1)} r="3" style={`--i:${i}`} />)}
+  </svg>
+</div>
