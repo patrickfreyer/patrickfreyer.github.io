@@ -1,0 +1,138 @@
+# The departures board on the home page. One entry per project, newest first.
+# status: live (anyone can use it) | building (in progress) | service (in daily use, not public)
+#         | landed (finished)
+# group:  agents | wearables | maps | media | mac
+# Codes are three letters, like an airport code. Keep them unique.
+# greet: the postcard's "Greetings from ..." place.
+# Each project's postcard illustration is public/postcards/<code>.webp (1200x750); art: is its alt text.
+
+- code: WRW
+  art: "A globe on a mountaintop circled by a castle, a steam train and a biplane"
+  greet: any decade
+  name: WorldRewind
+  year: 2026
+  group: maps
+  status: live
+  line: Rewind any place on Earth to any decade
+  detail: An interactive atlas of world history. A globe with the borders of every era, a five-year timeline, and short stories with pictures and film from the time.
+  tags: [Globe, WebGL, History]
+  url: https://worldrewind.com
+  gate: worldrewind.com
+
+- code: JMP
+  art: "An astronaut leaping off a giant keyboard key floating in space"
+  greet: Option-Space
+  name: JumpKey
+  year: 2026
+  group: mac
+  status: live
+  line: Every menu command, one shortcut away
+  detail: A free, open-source Spotlight alternative for Mac. Press Option-Space in any app and type to reach its menu commands, open windows, menu bar icons, files and folders. Tiny, and it runs on device.
+  tags: [macOS, Swift, Open source]
+  url: https://jumpkey.patrickfreyer.com
+  gate: jumpkey
+
+- code: RCP
+  art: "Round glasses on a meeting table with small cards floating up like balloons"
+  greet: the meeting room
+  name: Room Copilot
+  year: 2026
+  group: wearables
+  status: building
+  line: A chief of staff on my smart glasses
+  detail: Listens to a live conversation through Even Realities G2 glasses and surfaces small, glanceable cards from my own notes when a person or project comes up. Never a transcript.
+  tags: [Smart glasses, Speech, Agents]
+
+- code: LOG
+  art: "A propeller airliner above the clouds at sunset, its contrail looping"
+  greet: 35,000 feet
+  name: Flight Log
+  year: 2026
+  group: maps
+  status: live
+  line: Every flight I have taken since 2000
+  detail: Every leg since 2000 on a hand-inked globe, a map, a route network and a stats page, with a playback that flies through the years.
+  tags: [Globe, Data viz, Astro]
+  url: /flights/
+  gate: /flights
+
+- code: DEN
+  art: "Denver airport's white tent roof in front of the Rocky Mountains"
+  greet: Concourse B
+  name: Denver Airport Twin
+  year: 2026
+  group: maps
+  status: live
+  line: Denver International, simulated in the browser
+  detail: An interactive operations simulation of Denver International. All six runways at true scale, 173 gates from FAA and OpenStreetMap data, and traffic that lands, taxis, pushes back and departs, with the airport's own departures board.
+  tags: [Simulation, OpenStreetMap, FAA data]
+  url: https://denver-airport.patrickfreyer.com
+  gate: denver-airport
+
+- code: GCC
+  art: "A hiker in glasses on a ridge, small glowing panels hovering in the air"
+  greet: my line of sight
+  name: Glasses Command Center
+  year: 2026
+  group: wearables
+  status: service
+  line: Run parallel coding agents from my glasses
+  detail: Mission control for several Claude Code sessions on a 576 by 288 pixel display. A rail of sessions, voice replies, and a tap to see which one needs me.
+  tags: [Smart glasses, Claude Code, Voice]
+
+- code: FLM
+  art: "A film projector throwing a jet engine onto a screen"
+  greet: the cutting room
+  name: Code-built Films
+  year: 2026
+  group: media
+  status: service
+  line: Explainer films with no video editor in the loop
+  detail: A pipeline that writes, narrates, animates and cuts explainer and talking-head films from code, with review comments on each cut.
+  tags: [Video, Animation, TTS]
+
+- code: AMM
+  art: "A tin robot sorting letters in an old post office"
+  greet: the inbox
+  name: Apple Mail MCP
+  year: 2025
+  group: agents
+  status: live
+  line: Gives AI assistants your Apple Mail
+  detail: An open-source MCP server that lets Claude and other assistants read, search, compose and organise mail in Apple Mail through plain language.
+  tags: [MCP, Python, Open source]
+  url: https://github.com/patrickfreyer/apple-mail-mcp
+  gate: GitHub
+
+- code: NXT
+  art: "A lighthouse on the edge of a laptop, shining over a night sea"
+  greet: the menu bar
+  name: WhatsNext
+  year: 2025
+  group: mac
+  status: landed
+  line: A menu bar app that tells me what to do next
+  detail: A native macOS menu bar app that reads my projects, their git status and open TODOs, and suggests the next most useful task.
+  tags: [macOS, Swift, Claude Code]
+
+- code: DOM
+  art: "Playing cards painted with castles and towns, gold coins beside them"
+  greet: the card table
+  name: Dominion Cards
+  year: 2026
+  group: media
+  status: landed
+  line: A custom card game with AI-painted art
+  detail: Fourteen Dominion-style cards with Latin titles, ornate SVG frames and AI-generated medieval artwork, laid out ready to print.
+  tags: [Image generation, SVG, Print]
+
+- code: POD
+  art: "A runner in headphones at sunrise, sound turning into a flock of birds"
+  greet: the morning run
+  name: Research Podcaster
+  year: 2025
+  group: media
+  status: landed
+  line: Turns research papers into podcast episodes
+  detail: A pipeline that reads a paper, writes a two-voice conversation about it, and produces an episode you can listen to on a run.
+  tags: [Audio, TTS, LLM]

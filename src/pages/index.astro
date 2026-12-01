@@ -1,40 +1,280 @@
 ---
+/**
+ * The home page: a departures board of projects.
+ * Projects live in src/data/projects.yaml; the boarding pass reads the flight log at build time.
+ * Behaviour (flap animation, filters, clock) is in src/scripts/home.ts.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Social from '../components/Social.astro';
-import Footer from '../components/Footer.astro';
-
+import projects from '../data/projects.yaml';
+import about from '../data/about.yaml';
+import social from '../data/social.yaml';
 import heroLocations from '../data/heroLocations.yaml';
 import flightRoutes from '../data/flightRoutes.yaml';
+import { prepare, summary, MONTHS } from '../flights/data';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/home.css';
+
+interface Project {
+  code: string; name: string; year: number; group: string; status: string;
+  line: string; detail: string; greet?: string; art?: string; tags?: string[]; url?: string; gate?: string;
+}
+const list = projects as Project[];
+const isExternal = (url?: string) => !!url && /^https?:/.test(url);
+
+const flown = (flightRoutes as any[]).filter((f) => !f.planned);
+const { flights } = prepare(flown, heroLocations as any[]);
+const s = summary(flights);
+const first = flights[0], last = flights[flights.length - 1];
+const short = (name: string) => name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+const lastMonth = last.m >= 0 ? MONTHS[last.m].slice(0, 3) : '';
+
+const STATUS: Record<string, string> = { live: 'Live', building: 'Boarding', service: 'In service', landed: 'Landed' };
+const GROUPS = [
+  { key: 'all', label: 'All' },
+  { key: 'agents', label: 'Agents' },
+  { key: 'wearables', label: 'Wearables' },
+  { key: 'maps', label: 'Maps' },
+  { key: 'media', label: 'Media' },
+  { key: 'mac', label: 'Mac apps' },
+];
+const live = list.filter((p) => p.status === 'live' && p.url);
+const stack = [...live, ...list.filter((p) => !live.includes(p))].map((p) => ({
+  code: p.code, name: p.name, greet: p.greet ?? '', gate: p.url ? (p.gate ?? '') : 'Read the postcard',
+  href: p.url ?? `#p-${p.code}`, ext: isExternal(p.url),
+}));
+const years = new Date().getFullYear() - first.year;
+const palette = [
+  ...list.map((p) => ({ k: 'Project', t: p.name, s: p.line, href: p.url ?? `#p-${p.code}`, code: p.code, ext: isExternal(p.url) })),
+  { k: 'Page', t: 'Flight log', s: 'Every flight since 2000 on a globe', href: '/flights/', code: 'LOG', ext: false },
+  { k: 'Action', t: 'Email my AI assistant', s: 'assistant@patrickfreyer.com', href: 'mailto:assistant@patrickfreyer.com', code: '@', ext: false },
+  { k: 'Section', t: 'About', s: 'The pilot', href: '#about', code: '§', ext: false },
+  { k: 'Section', t: 'Contact', s: 'Get in touch', href: '#contact', code: '§', ext: false },
+];
+
+
+const NAME = ['PATRICK', 'FREYER'];
 ---
 
 <BaseLayout
-  title="Patrick Freyer | Generative AI Builder, Developer, and Strategist"
-  stylesheets={["/css/style.css", "/css/theme-dark.css"]}
+  title="Patrick Freyer | Generative AI builder, developer and strategist"
+  description="Patrick Freyer builds AI products, agents, smart-glasses apps and interactive maps. A board of everything he has shipped and is building."
+  bodyClass="home"
 >
-  <Nav />
+  <Fragment slot="head">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:image" content="https://patrickfreyer.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#11100e" />
+  </Fragment>
+  <header class="top">
+    <a class="mark" href="/" aria-label="Patrick Freyer, home">
+      <span class="tile sm" aria-hidden="true">P</span><span class="tile sm" aria-hidden="true">F</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#board">Projects</a>
+      <a href="/flights/">Flights</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button type="button" class="jump-btn" data-jump aria-label="Jump to a project (press slash)">Jump <kbd>/</kbd></button>
+    </nav>
+  </header>
 
   <main>
-    <Hero />
-    <About />
-    <Social />
+    <section class="hero" aria-labelledby="name">
+      <div class="board-strip">
+        <span>Departures</span>
+        <span class="dim">Denver · DEN</span>
+        <time class="clock" id="clock" aria-label="Local time in Denver">--:--</time>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 id="name" class="flap-name" aria-label="Patrick Freyer">
+            {NAME.map((word) => (
+              <span class="word" aria-hidden="true">
+                {[...word].map((ch) => <span class="tile" data-final={ch}>{ch}</span>)}
+              </span>
+            ))}
+          </h1>
+          <p class="lede">
+            Generative AI builder, developer and strategist.
+            <em>I make agents, smart-glasses apps, Mac tools, maps and films, and send postcards from each.</em>
+          </p>
+          <div class="hero-cta">
+            <a class="btn primary" href="mailto:assistant@patrickfreyer.com">Email my AI assistant</a>
+            <a class="btn" href="#board">Read the postcards <span aria-hidden="true">↓</span></a>
+          </div>
+          <dl class="counters">
+            <div><dt>Projects</dt><dd><span class="flaps" data-flap={String(list.length).padStart(2, '0')}>{String(list.length).padStart(2, '0')}</span></dd></div>
+            <div><dt>Live now</dt><dd><span class="flaps" data-flap={String(live.length).padStart(2, '0')}>{String(live.length).padStart(2, '0')}</span></dd></div>
+            <div><dt>Flights</dt><dd><span class="flaps" data-flap={String(s.flights)}>{s.flights}</span></dd></div>
+            <div><dt>Years aloft</dt><dd><span class="flaps" data-flap={String(years)}>{years}</span></dd></div>
+          </dl>
+        </div>
+
+        <div class="stack-wrap">
+          <ul class="stack" id="stack" aria-label="A stack of project postcards. Click the top card to see the next one.">
+            {stack.map((p, i) => (
+              <li class="sc" data-i={i} style={`--r:${[-3, 4, -6, 2, -2, 5, -4, 3, -5, 1, 6][i % 11]}deg; --x:${[0, 14, -10, 8, -14, 10, -6, 12, -8, 6, -12][i % 11]}px; --y:${[0, -6, 8, -10, 4, -4, 10, -8, 6, -2, 2][i % 11]}px`}>
+                <div class="sc-card paper" data-rough={i % 3}>
+                  <img src={`/postcards/${p.code}.webp`} alt="" width="1200" height="750" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+                  <div class="pc-greet"><span class="pc-from">Greetings from {p.greet}</span><strong class="pc-name">{p.name}</strong></div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <a class="stack-cap" id="stack-cap" href={stack[0].href} {...(stack[0].ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <span class="gate-k">Now boarding</span>
+            <span class="cap-name">{stack[0].name}</span>
+            <span class="cap-gate">{stack[0].gate} <span aria-hidden="true">→</span></span>
+          </a>
+          <p class="stack-hint" aria-hidden="true">Click or flick the top card</p>
+          <script type="application/json" id="stack-data" set:html={JSON.stringify(stack)}></script>
+        </div>
+      </div>
+    </section>
+
+    <section id="board" class="board" data-reveal aria-labelledby="board-title">
+      <div class="board-head">
+        <h2 id="board-title"><span class="kicker">Postcards</span> From the places I build</h2>
+        <div class="filters" role="group" aria-label="Filter projects">
+          {GROUPS.map((g, i) => (
+            <button type="button" data-group={g.key} aria-pressed={i === 0 ? 'true' : 'false'}>{g.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <ul class="rows cards">
+        {list.map((p, i) => (
+          <li class="row" data-group={p.group} id={`p-${p.code}`} style={`--tilt:${[-1.2, .9, -.6, 1.3, -1, .5][i % 6]}deg`}>
+            <article class="postcard" tabindex="0" aria-label={`${p.name} postcard. Press Enter to turn it over.`}>
+              <span class="pc-edge" aria-hidden="true"></span>
+              <div class="pc-face pc-front paper" data-rough={i % 3}>
+                <img class="pc-photo" src={`/postcards/${p.code}.webp`} alt={p.art ?? `Illustrated postcard for ${p.name}`} width="1200" height="750" loading="lazy" decoding="async" />
+                <span class="pc-curl" aria-hidden="true"></span>
+                <div class="pc-greet">
+                  <span class="pc-from">Greetings from {p.greet}</span>
+                  <strong class="pc-name">{p.name}</strong>
+                </div>
+              </div>
+              <div class="pc-face pc-back paper" id={`back-${p.code}`} data-rough={(i + 1) % 3}>
+                <div class="pc-msg">
+                  <p class="pc-dear">Dear visitor,</p>
+                  <p class="pc-body">{p.detail}</p>
+                  <p class="pc-sign">Wish you were here. <span>P.</span></p>
+                </div>
+                <div class="pc-addr">
+                  <div class="pc-stamp" aria-hidden="true"><img src={`/postcards/${p.code}.webp`} alt="" width="1200" height="750" loading="lazy" decoding="async" /><span>{p.code}</span></div>
+                  <div class="pc-postmark" aria-hidden="true"><span>Denver CO</span><b>{p.year}</b><span>{STATUS[p.status]}</span></div>
+                  <p class={`pc-status st-${p.status}`}><i aria-hidden="true"></i><span class="st-text">{STATUS[p.status]}</span></p>
+                  <dl class="pc-lines">
+                    <div><dt>Flight</dt><dd>{p.code} · {p.year}</dd></div>
+                    <div><dt>Gate</dt><dd>{p.gate ?? 'Not public yet'}</dd></div>
+                    <div><dt>Carrying</dt><dd>{(p.tags ?? []).join(', ')}</dd></div>
+                  </dl>
+                  <div class="pc-actions">
+                    {p.url
+                      ? <a class="go" href={p.url} {...(isExternal(p.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>Visit {p.name} <span aria-hidden="true">→</span></a>
+                      : <span class="no-gate">Private for now</span>}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="pass-wrap" data-reveal aria-label="Flight log">
+      <a class="pass" href="/flights/" data-tilt>
+        <div class="pass-main">
+          <div class="pass-top"><span>Boarding pass</span><span class="dim">Flight log · 2000 to {last.year}</span></div>
+          <div class="pass-route">
+            <div><small>From</small><strong>{short(first.from.name)}</strong><span>{first.from.name} · {first.year}</span></div>
+            <svg class="arc" viewBox="0 0 300 80" aria-hidden="true">
+              <path id="arcpath" d="M6 70 Q150 -18 294 70" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" />
+              <circle cx="6" cy="70" r="4" fill="currentColor" /><circle cx="294" cy="70" r="4" fill="currentColor" />
+              <g class="arc-plane"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="translate(-12 -12) rotate(90 12 12)" fill="#b4532a" />
+                <animateMotion dur="7s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .55 1"><mpath href="#arcpath" /></animateMotion></g>
+            </svg>
+            <div><small>Latest</small><strong>{short(last.to.name)}</strong><span>{last.to.name} · {lastMonth} {last.year}</span></div>
+          </div>
+          <dl class="pass-stats">
+            <div><dt>Flights</dt><dd>{s.flights}</dd></div>
+            <div><dt>Kilometres</dt><dd>{(s.km / 1e6).toFixed(2)}M</dd></div>
+            <div><dt>Countries</dt><dd>{s.countries}</dd></div>
+            <div><dt>Cities</dt><dd>{s.cities}</dd></div>
+          </dl>
+        </div>
+        <div class="pass-stub">
+          <small>Gate</small><strong>/flights</strong>
+          <div class="barcode" aria-hidden="true"></div>
+          <span class="go">Open the log <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </section>
+
+    <section id="about" class="about" data-reveal aria-labelledby="about-title">
+      <img src="/assets/profile.png" alt="A marble bust of Patrick Freyer" width="975" height="926" loading="lazy" />
+      <div>
+        <h2 id="about-title"><span class="kicker">About</span> The pilot</h2>
+        <p class="about-text">{about.about_text.replace(/\s+/g, ' ').replace('...', '…')}</p>
+      </div>
+    </section>
+
+    <section id="contact" class="contact" data-reveal aria-labelledby="contact-title">
+      <h2 id="contact-title"><span class="kicker">Contact</span> Get in touch</h2>
+      <a class="mail" href="mailto:assistant@patrickfreyer.com">
+        <span>assistant@patrickfreyer.com</span>
+        <small>My AI assistant reads this inbox and gets back to you.</small>
+      </a>
+      <ul class="socials">
+        {(social as any[]).map((p) => (
+          <li><a href={p.url} target="_blank" rel="noopener noreferrer">{p.platform} <span aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>
+    </section>
   </main>
 
-  <Footer />
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    {[7, 19, 42].map((seed, k) => (
+      <filter id={`rough-${k}`} x="-2%" y="-2%" width="104%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="3" seed={seed} result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    ))}
+  </svg>
 
-  {/*
-    earth.js reads these as globals. `is:inline` keeps this a classic script so it
-    executes before the deferred module below, guaranteeing the globals exist.
-  */}
-  <script is:inline define:vars={{ heroLocations, flightRoutes }}>
-    window.locationsData = heroLocations;
-    window.flightRoutesData = flightRoutes;
-  </script>
+  <dialog class="jump" aria-label="Jump to">
+    <div class="jump-box">
+      <div class="jump-in">
+        <span class="tile sm" aria-hidden="true">/</span>
+        <input type="text" placeholder="Jump to a project, page or action" aria-label="Search" autocomplete="off" spellcheck="false" />
+        <kbd>esc</kbd>
+      </div>
+      <ul class="jump-list" role="listbox">
+        {palette.map((x, i) => (
+          <li role="option" aria-selected={i === 0 ? 'true' : 'false'} data-href={x.href} data-ext={x.ext ? '1' : ''} data-q={`${x.t} ${x.s} ${x.code} ${x.k}`.toLowerCase()}>
+            <span class="j-code">{x.code}</span>
+            <span class="j-t"><b>{x.t}</b><small>{x.s}</small></span>
+            <span class="j-k">{x.k}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="jump-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move <kbd>↵</kbd> to open</span><span>A nod to <a href="https://jumpkey.patrickfreyer.com" target="_blank" rel="noopener noreferrer">JumpKey</a></span></div>
+    </div>
+  </dialog>
+
+
+  <footer class="foot">
+    <span>© {new Date().getFullYear()} Patrick Freyer</span>
+    <span class="dim">Press <kbd>/</kbd> anywhere to jump</span>
+    <span class="dim">Denver, Colorado</span>
+  </footer>
 
   <script>
-    import '../scripts/alpine.js';
-    import '../scripts/earth.js';
+    import '../scripts/home';
   </script>
 </BaseLayout>

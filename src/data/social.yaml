@@ -21,7 +21,7 @@
 
 - platform: Instagram
   username: patrickfreyer
-  url: hhttps://www.instagram.com/brightlyshadowed/
+  url: https://www.instagram.com/brightlyshadowed/
   icon: fab fa-instagram
   color: "#E4405F"
   description: See my visual journey 
