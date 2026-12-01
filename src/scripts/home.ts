@@ -1,5 +1,5 @@
 // Home page behaviour: split-flap name and counters, Denver clock, filters, hover peek,
-// the "now boarding" gate, the jump palette, the boarding-pass tilt and scroll reveals.
+// the hero postcard stack, the jump palette, postcard flipping, the boarding-pass tilt and scroll reveals.
 document.documentElement.classList.add('js');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -102,52 +102,6 @@ if (peek && peekImg && finePointer) {
   }
 }
 
-// Gate: cycle through the live projects, flipping the screen like a split-flap
-interface Show { code: string; name: string; line: string; gate: string; url: string }
-const gate = document.getElementById('gate') as HTMLAnchorElement | null;
-const shows: Show[] = JSON.parse(document.getElementById('showcase')?.textContent ?? '[]');
-if (gate && shows.length > 1) {
-  const imgs = [...gate.querySelectorAll<HTMLImageElement>('.gate-screen img')];
-  const bars = [...gate.querySelectorAll<HTMLElement>('.gate-progress i')];
-  const nameEl = gate.querySelector<HTMLElement>('.gate-name')!;
-  const lineEl = gate.querySelector<HTMLElement>('.gate-line')!;
-  const gateEl = gate.querySelector<HTMLElement>('.gate-gate')!;
-  const DWELL = 5200;
-  gate.style.setProperty('--dwell', `${DWELL}ms`);
-  let cur = 0, timer = 0, left = DWELL, started = 0, paused = false;
-
-  const show = (next: number) => {
-    const prev = cur; cur = (next + shows.length) % shows.length;
-    const p = shows[cur];
-    imgs.forEach((im, i) => { im.classList.remove('on', 'out', 'in-top'); if (i === prev) im.classList.add('out'); });
-    const im = imgs[cur];
-    im.loading = 'eager';
-    im.classList.add('on');
-    if (!reduced) { void im.offsetWidth; im.classList.add('in-top'); }
-    bars.forEach((b, i) => { b.classList.toggle('done', i < cur); b.classList.remove('on'); });
-    void bars[cur].offsetWidth; bars[cur].classList.add('on');
-    nameEl.textContent = p.name; nameEl.dataset.text = p.name; window.clearInterval(scrambling.get(nameEl)); scrambling.delete(nameEl); lineEl.textContent = p.line; gateEl.textContent = p.gate;
-    if (!reduced) scramble(nameEl);
-    gate.href = p.url;
-    const ext = /^https?:/.test(p.url);
-    if (ext) { gate.target = '_blank'; gate.rel = 'noopener noreferrer'; } else { gate.removeAttribute('target'); gate.removeAttribute('rel'); }
-    gate.setAttribute('aria-label', `Now boarding: ${p.name}`);
-    left = DWELL; arm();
-  };
-  const arm = () => { window.clearTimeout(timer); if (paused) return; started = performance.now(); timer = window.setTimeout(() => show(cur + 1), left); };
-  const pause = () => { if (paused) return; paused = true; window.clearTimeout(timer); left -= performance.now() - started; };
-  const resume = () => { if (!paused) return; paused = false; arm(); };
-  gate.addEventListener('pointerenter', pause);
-  gate.addEventListener('pointerleave', resume);
-  gate.addEventListener('focusin', pause);
-  gate.addEventListener('focusout', resume);
-  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
-  // preload the rest once the page is idle
-  window.setTimeout(() => imgs.forEach((im) => { im.loading = 'eager'; }), 1500);
-  bars[0].classList.add('on');
-  if (!reduced) arm();
-}
-
 // Jump palette: press "/" (or Cmd/Ctrl-K, or Option-Space like JumpKey)
 const dlg = document.querySelector<HTMLDialogElement>('dialog.jump');
 if (dlg) {
@@ -235,17 +189,100 @@ document.querySelectorAll('[data-reveal], .rows .row').forEach((el) => io.observ
 // Arriving with a project anchor (#p-WRW): open that row
 if (location.hash.startsWith('#p-')) { const pc = document.querySelector<HTMLElement>(`${location.hash} .postcard`); if (pc && window.matchMedia('(min-width: 761px)').matches) window.setTimeout(() => turn(pc, true), 600); }
 
-// Postcards: turn over on click (desktop); the jump palette turns the target card too
+// Postcards: click (or Enter) turns a card over; the hidden face is inert so tabbing skips it
+const desktop = () => window.matchMedia('(min-width: 761px)').matches;
 const cards = [...document.querySelectorAll<HTMLElement>('.postcard')];
+const syncInert = (card: HTMLElement) => {
+  const on = card.classList.contains('flipped');
+  const front = card.querySelector<HTMLElement>('.pc-front'), back = card.querySelector<HTMLElement>('.pc-back');
+  if (!desktop()) { front?.removeAttribute('inert'); back?.removeAttribute('inert'); return; }
+  front?.toggleAttribute('inert', on); back?.toggleAttribute('inert', !on);
+};
 const turn = (card: HTMLElement, flip?: boolean) => {
-  const on = flip ?? !card.classList.contains('flipped');
-  card.classList.toggle('flipped', on);
-  card.querySelector('.pc-front .pc-turn')?.setAttribute('aria-expanded', String(on));
-  const target = on ? card.querySelector<HTMLElement>('.pc-back .pc-turn') : card.querySelector<HTMLElement>('.pc-front .pc-turn');
-  window.setTimeout(() => target?.focus({ preventScroll: true }), 300);
+  if (!desktop()) return;
+  card.classList.toggle('flipped', flip ?? !card.classList.contains('flipped'));
+  syncInert(card);
 };
 for (const c of cards) {
-  c.querySelectorAll('.pc-turn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); turn(c); }));
-  // clicking anywhere on the picture turns it over, as you would a real card
-  c.querySelector('.pc-front')?.addEventListener('click', () => { if (window.matchMedia('(min-width: 761px)').matches) turn(c, true); });
+  syncInert(c);
+  c.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) return; turn(c); });
+  c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); turn(c); } });
+}
+window.matchMedia('(min-width: 761px)').addEventListener('change', () => cards.forEach(syncInert));
+
+// Hero stack: the top postcard is tossed to the bottom every few seconds, or when clicked or flicked
+interface Card { code: string; name: string; greet: string; gate: string; href: string; ext: boolean }
+const stackEl = document.getElementById('stack');
+const stackData: Card[] = JSON.parse(document.getElementById('stack-data')?.textContent ?? '[]');
+if (stackEl && stackData.length) {
+  const items = [...stackEl.querySelectorAll<HTMLElement>('.sc')];
+  const cap = document.getElementById('stack-cap') as HTMLAnchorElement;
+  const capName = cap.querySelector<HTMLElement>('.cap-name')!, capGate = cap.querySelector<HTMLElement>('.cap-gate')!;
+  let order = items.map((_, i) => i);
+  let busy = false, timer = 0, paused = false;
+  const VISIBLE = 5, DWELL = 4800;
+  const layout = () => order.forEach((idx, pos) => {
+    const el = items[idx];
+    el.dataset.pos = String(pos);
+    el.style.zIndex = String(items.length - pos);
+    el.classList.toggle('deep', pos >= VISIBLE);
+    el.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+  });
+  const caption = () => {
+    const c = stackData[order[0]];
+    capName.textContent = c.name;
+    capGate.innerHTML = `${c.gate} <span aria-hidden="true">→</span>`;
+    cap.href = c.href;
+    if (c.ext) { cap.target = '_blank'; cap.rel = 'noopener noreferrer'; } else { cap.removeAttribute('target'); cap.removeAttribute('rel'); }
+    if (!reduced) scramble(capName);
+  };
+  const toss = (dx = 1, dy = -0.15) => {
+    if (busy) return;
+    busy = true;
+    const top = items[order[0]];
+    const done = () => {
+      order = [...order.slice(1), order[0]];
+      top.classList.add('no-t'); top.classList.remove('toss');
+      top.style.transform = ''; top.style.opacity = '';
+      layout(); void top.offsetWidth; top.classList.remove('no-t');
+      caption(); busy = false; arm();
+    };
+    if (reduced) { done(); return; }
+    top.classList.add('toss');
+    top.style.transform = `translate(${dx * 115}%, ${dy * 100}%) rotate(${dx * 16}deg)`;
+    top.style.opacity = '0';
+    window.setTimeout(done, 500);
+  };
+  const arm = () => { window.clearTimeout(timer); if (!paused && !reduced) timer = window.setTimeout(() => toss(), DWELL); };
+  const wrap = stackEl.closest('.stack-wrap')!;
+  wrap.addEventListener('pointerenter', () => { paused = true; window.clearTimeout(timer); });
+  wrap.addEventListener('pointerleave', () => { paused = false; arm(); });
+  document.addEventListener('visibilitychange', () => { paused = document.hidden; arm(); });
+
+  // drag the top card; a short drag or a plain click tosses it
+  let sx = 0, sy = 0, dragging = false, moved = false;
+  stackEl.addEventListener('pointerdown', (e) => {
+    const top = items[order[0]];
+    if (busy || !(e.target as HTMLElement).closest('.sc') || (e.target as HTMLElement).closest('.sc') !== top) return;
+    dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+    top.classList.add('no-t'); top.setPointerCapture(e.pointerId);
+  });
+  stackEl.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    items[order[0]].style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+  });
+  const end = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    const top = items[order[0]];
+    top.classList.remove('no-t');
+    const dx = e.clientX - sx, dy = e.clientY - sy, w = stackEl.clientWidth;
+    if (!moved || Math.hypot(dx, dy) > w * 0.18) toss(moved ? Math.sign(dx || 1) : 1, moved ? dy / w : -0.15);
+    else top.style.transform = '';
+  };
+  stackEl.addEventListener('pointerup', end);
+  stackEl.addEventListener('pointercancel', end);
+  layout(); arm();
 }
