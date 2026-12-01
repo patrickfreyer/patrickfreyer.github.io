@@ -1,0 +1,103 @@
+# The departures board on the home page. One entry per project, newest first.
+# status: live (anyone can use it) | building (in progress) | service (in daily use, not public)
+#         | landed (finished)
+# group:  agents | wearables | maps | media
+# Codes are three letters, like an airport code. Keep them unique.
+
+- code: WRW
+  name: WorldRewind
+  year: 2026
+  group: maps
+  status: live
+  line: Rewind any place on Earth to any decade
+  detail: An interactive atlas of world history. A globe with the borders of every era, a five-year timeline, and short stories with pictures and film from the time.
+  tags: [Globe, WebGL, History]
+  url: https://worldrewind.com
+  gate: worldrewind.com
+
+- code: RCP
+  name: Room Copilot
+  year: 2026
+  group: wearables
+  status: building
+  line: A chief of staff on my smart glasses
+  detail: Listens to a live conversation through Even Realities G2 glasses and surfaces small, glanceable cards from my own notes when a person or project comes up. Never a transcript.
+  tags: [Smart glasses, Speech, Agents]
+
+- code: LOG
+  name: Flight Log
+  year: 2026
+  group: maps
+  status: live
+  line: Every flight I have taken since 2000
+  detail: Every leg since 2000 on a hand-inked globe, a map, a route network and a stats page, with a playback that flies through the years.
+  tags: [Globe, Data viz, Astro]
+  url: /flights/
+  gate: /flights
+
+- code: DEN
+  name: Denver Airport Twin
+  year: 2026
+  group: maps
+  status: live
+  line: A digital twin of Denver International
+  detail: A browser model of Denver International Airport built from open map data, runways, concourses and all.
+  tags: [3D, OpenStreetMap]
+  url: https://denver-airport.patrickfreyer.com
+  gate: denver-airport
+
+- code: GCC
+  name: Glasses Command Center
+  year: 2026
+  group: wearables
+  status: service
+  line: Run parallel coding agents from my glasses
+  detail: Mission control for several Claude Code sessions on a 576 by 288 pixel display. A rail of sessions, voice replies, and a tap to see which one needs me.
+  tags: [Smart glasses, Claude Code, Voice]
+
+- code: FLM
+  name: Code-built Films
+  year: 2026
+  group: media
+  status: service
+  line: Explainer films with no video editor in the loop
+  detail: A pipeline that writes, narrates, animates and cuts explainer and talking-head films from code, with review comments on each cut.
+  tags: [Video, Animation, TTS]
+
+- code: AMM
+  name: Apple Mail MCP
+  year: 2025
+  group: agents
+  status: live
+  line: Gives AI assistants your Apple Mail
+  detail: An open-source MCP server that lets Claude and other assistants read, search, compose and organise mail in Apple Mail through plain language.
+  tags: [MCP, Python, Open source]
+  url: https://github.com/patrickfreyer/apple-mail-mcp
+  gate: GitHub
+
+- code: NXT
+  name: WhatsNext
+  year: 2025
+  group: agents
+  status: landed
+  line: A menu bar app that tells me what to do next
+  detail: A native macOS menu bar app that reads my projects, their git status and open TODOs, and suggests the next most useful task.
+  tags: [macOS, Swift, Claude Code]
+
+- code: DOM
+  name: Dominion Cards
+  year: 2026
+  group: media
+  status: landed
+  line: A custom card game with AI-painted art
+  detail: Fourteen Dominion-style cards with Latin titles, ornate SVG frames and AI-generated medieval artwork, laid out ready to print.
+  tags: [Image generation, SVG, Print]
+
+- code: POD
+  name: Research Podcaster
+  year: 2025
+  group: media
+  status: landed
+  line: Turns research papers into podcast episodes
+  detail: A pipeline that reads a paper, writes a two-voice conversation about it, and produces an episode you can listen to on a run.
+  tags: [Audio, TTS, LLM]

@@ -1,40 +1,183 @@
 ---
+/**
+ * The home page: a departures board of projects.
+ * Projects live in src/data/projects.yaml; the boarding pass reads the flight log at build time.
+ * Behaviour (flap animation, filters, clock) is in src/scripts/home.ts.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Social from '../components/Social.astro';
-import Footer from '../components/Footer.astro';
-
+import projects from '../data/projects.yaml';
+import about from '../data/about.yaml';
+import social from '../data/social.yaml';
 import heroLocations from '../data/heroLocations.yaml';
 import flightRoutes from '../data/flightRoutes.yaml';
+import { prepare, summary, MONTHS } from '../flights/data';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/home.css';
+
+interface Project {
+  code: string; name: string; year: number; group: string; status: string;
+  line: string; detail: string; tags?: string[]; url?: string; gate?: string;
+}
+const list = projects as Project[];
+
+const STATUS: Record<string, string> = { live: 'Live', building: 'Boarding', service: 'In service', landed: 'Landed' };
+const GROUPS = [
+  { key: 'all', label: 'All' },
+  { key: 'agents', label: 'Agents' },
+  { key: 'wearables', label: 'Wearables' },
+  { key: 'maps', label: 'Maps' },
+  { key: 'media', label: 'Media' },
+];
+
+const flown = (flightRoutes as any[]).filter((f) => !f.planned);
+const { flights } = prepare(flown, heroLocations as any[]);
+const s = summary(flights);
+const first = flights[0], last = flights[flights.length - 1];
+const short = (name: string) => name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+const lastMonth = last.m >= 0 ? MONTHS[last.m].slice(0, 3) : '';
+
+const NAME = ['PATRICK', 'FREYER'];
+const isExternal = (url?: string) => !!url && /^https?:/.test(url);
 ---
 
 <BaseLayout
-  title="Patrick Freyer | Generative AI Builder, Developer, and Strategist"
-  stylesheets={["/css/style.css", "/css/theme-dark.css"]}
+  title="Patrick Freyer | Generative AI builder, developer and strategist"
+  description="Patrick Freyer builds AI products, agents, smart-glasses apps and interactive maps. A board of everything he has shipped and is building."
+  bodyClass="home"
 >
-  <Nav />
+  <header class="top">
+    <a class="mark" href="/" aria-label="Patrick Freyer, home">
+      <span class="tile sm" aria-hidden="true">P</span><span class="tile sm" aria-hidden="true">F</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#board">Projects</a>
+      <a href="/flights/">Flights</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
 
   <main>
-    <Hero />
-    <About />
-    <Social />
+    <section class="hero" aria-labelledby="name">
+      <div class="board-strip">
+        <span>Departures</span>
+        <span class="dim">Denver · DEN</span>
+        <time class="clock" id="clock" aria-label="Local time in Denver">--:--</time>
+      </div>
+      <h1 id="name" class="flap-name" aria-label="Patrick Freyer">
+        {NAME.map((word) => (
+          <span class="word" aria-hidden="true">
+            {[...word].map((ch) => <span class="tile" data-final={ch}>{ch}</span>)}
+          </span>
+        ))}
+      </h1>
+      <div class="hero-foot">
+        <p class="lede">
+          Generative AI builder, developer and strategist.
+          <em>Agents, smart glasses, maps and films.</em>
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="mailto:assistant@patrickfreyer.com">Email my AI assistant</a>
+          <a class="btn" href="#board">See the board <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="board" class="board" aria-labelledby="board-title">
+      <div class="board-head">
+        <h2 id="board-title"><span class="kicker">Departures</span> What I build</h2>
+        <div class="filters" role="group" aria-label="Filter projects">
+          {GROUPS.map((g, i) => (
+            <button type="button" data-group={g.key} aria-pressed={i === 0 ? 'true' : 'false'}>{g.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="cols" aria-hidden="true">
+        <span>Year</span><span>Flight</span><span>Project</span><span>Gate</span><span>Status</span>
+      </div>
+
+      <ul class="rows">
+        {list.map((p) => (
+          <li class="row" data-group={p.group}>
+            <details>
+              <summary>
+                <span class="c-year">{p.year}</span>
+                <span class="c-code">{p.code}</span>
+                <span class="c-name"><b>{p.name}</b><span class="line">{p.line}</span></span>
+                <span class="c-gate">{p.gate ?? '—'}</span>
+                <span class={`c-status st-${p.status}`}><i aria-hidden="true"></i>{STATUS[p.status]}</span>
+              </summary>
+              <div class="detail">
+                <p>{p.detail}</p>
+                <div class="detail-foot">
+                  {p.tags && <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
+                  {p.url
+                    ? <a class="go" href={p.url} {...(isExternal(p.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>Open {p.name} <span aria-hidden="true">→</span></a>
+                    : <span class="no-gate">Not public yet</span>}
+                </div>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="pass-wrap" aria-label="Flight log">
+      <a class="pass" href="/flights/">
+        <div class="pass-main">
+          <div class="pass-top"><span>Boarding pass</span><span class="dim">Flight log · 2000 to {last.year}</span></div>
+          <div class="pass-route">
+            <div><small>From</small><strong>{short(first.from.name)}</strong><span>{first.from.name} · {first.year}</span></div>
+            <svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg>
+            <div><small>Latest</small><strong>{short(last.to.name)}</strong><span>{last.to.name} · {lastMonth} {last.year}</span></div>
+          </div>
+          <dl class="pass-stats">
+            <div><dt>Flights</dt><dd>{s.flights}</dd></div>
+            <div><dt>Kilometres</dt><dd>{(s.km / 1e6).toFixed(2)}M</dd></div>
+            <div><dt>Countries</dt><dd>{s.countries}</dd></div>
+            <div><dt>Cities</dt><dd>{s.cities}</dd></div>
+          </dl>
+        </div>
+        <div class="pass-stub">
+          <small>Gate</small><strong>/flights</strong>
+          <div class="barcode" aria-hidden="true"></div>
+          <span class="go">Open the log <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-title">
+      <img src="/assets/profile.png" alt="A marble bust of Patrick Freyer" width="975" height="926" loading="lazy" />
+      <div>
+        <h2 id="about-title"><span class="kicker">About</span> The pilot</h2>
+        <p class="about-text">{about.about_text.replace(/\s+/g, ' ').replace('...', '…')}</p>
+      </div>
+    </section>
+
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title"><span class="kicker">Contact</span> Get in touch</h2>
+      <a class="mail" href="mailto:assistant@patrickfreyer.com">
+        <span>assistant@patrickfreyer.com</span>
+        <small>My AI assistant reads this inbox and gets back to you.</small>
+      </a>
+      <ul class="socials">
+        {(social as any[]).map((p) => (
+          <li><a href={p.url} target="_blank" rel="noopener noreferrer">{p.platform} <span aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>
+    </section>
   </main>
 
-  <Footer />
-
-  {/*
-    earth.js reads these as globals. `is:inline` keeps this a classic script so it
-    executes before the deferred module below, guaranteeing the globals exist.
-  */}
-  <script is:inline define:vars={{ heroLocations, flightRoutes }}>
-    window.locationsData = heroLocations;
-    window.flightRoutesData = flightRoutes;
-  </script>
+  <footer class="foot">
+    <span>© {new Date().getFullYear()} Patrick Freyer</span>
+    <span class="dim">Denver, Colorado</span>
+  </footer>
 
   <script>
-    import '../scripts/alpine.js';
-    import '../scripts/earth.js';
+    import '../scripts/home';
   </script>
 </BaseLayout>
