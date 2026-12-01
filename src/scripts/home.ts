@@ -34,3 +34,33 @@ for (const b of buttons) {
     for (const r of rows) r.hidden = g !== 'all' && r.dataset.group !== g;
   });
 }
+
+// Hover peek: a larger preview that flaps open next to the pointer
+const peek = document.querySelector<HTMLElement>('.peek');
+const peekImg = peek?.querySelector('img');
+if (peek && peekImg && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const W = 360, H = 225, GAP = 28;
+  let raf = 0;
+  const place = (e: PointerEvent) => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const flip = e.clientX + GAP + W > window.innerWidth - 16;
+      const x = flip ? e.clientX - GAP - W : e.clientX + GAP;
+      const y = Math.min(Math.max(e.clientY - H / 2, 76), window.innerHeight - H - 16);
+      peek.style.setProperty('--x', `${x}px`);
+      peek.style.setProperty('--y', `${y}px`);
+    });
+  };
+  for (const s of document.querySelectorAll<HTMLElement>('.row summary')) {
+    const src = s.querySelector('img')?.getAttribute('src');
+    s.addEventListener('pointerenter', (e) => {
+      if (s.parentElement?.hasAttribute('open') || !src) return;
+      if (peekImg.getAttribute('src') !== src) peekImg.src = src;
+      place(e);
+      peek.classList.add('on');
+    });
+    s.addEventListener('pointermove', place);
+    s.addEventListener('pointerleave', () => peek.classList.remove('on'));
+    s.addEventListener('click', () => peek.classList.remove('on'));
+  }
+}

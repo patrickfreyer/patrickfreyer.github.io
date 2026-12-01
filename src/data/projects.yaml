@@ -3,6 +3,7 @@
 #         | landed (finished)
 # group:  agents | wearables | maps | media
 # Codes are three letters, like an airport code. Keep them unique.
+# Each project's preview image is public/previews/<code>.webp (960x600).
 
 - code: WRW
   name: WorldRewind
@@ -40,9 +41,9 @@
   year: 2026
   group: maps
   status: live
-  line: A digital twin of Denver International
-  detail: A browser model of Denver International Airport built from open map data, runways, concourses and all.
-  tags: [3D, OpenStreetMap]
+  line: Denver International, simulated in the browser
+  detail: An interactive operations simulation of Denver International. All six runways at true scale, 173 gates from FAA and OpenStreetMap data, and traffic that lands, taxis, pushes back and departs, with the airport's own departures board.
+  tags: [Simulation, OpenStreetMap, FAA data]
   url: https://denver-airport.patrickfreyer.com
   gate: denver-airport
 

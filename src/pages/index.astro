@@ -97,7 +97,7 @@ const isExternal = (url?: string) => !!url && /^https?:/.test(url);
       </div>
 
       <div class="cols" aria-hidden="true">
-        <span>Year</span><span>Flight</span><span>Project</span><span>Gate</span><span>Status</span>
+        <span>Year</span><span>Flight</span><span></span><span>Project</span><span>Gate</span><span>Status</span>
       </div>
 
       <ul class="rows">
@@ -107,17 +107,21 @@ const isExternal = (url?: string) => !!url && /^https?:/.test(url);
               <summary>
                 <span class="c-year">{p.year}</span>
                 <span class="c-code">{p.code}</span>
+                <span class="c-thumb"><img src={`/previews/${p.code}.webp`} alt="" width="960" height="600" loading="lazy" decoding="async" /></span>
                 <span class="c-name"><b>{p.name}</b><span class="line">{p.line}</span></span>
                 <span class="c-gate">{p.gate ?? '—'}</span>
                 <span class={`c-status st-${p.status}`}><i aria-hidden="true"></i>{STATUS[p.status]}</span>
               </summary>
               <div class="detail">
+                <figure class="shot"><img src={`/previews/${p.code}.webp`} alt={p.url ? `Screenshot of ${p.name}` : `Illustration of ${p.name}`} width="960" height="600" loading="lazy" decoding="async" /></figure>
+                <div class="detail-body">
                 <p>{p.detail}</p>
                 <div class="detail-foot">
                   {p.tags && <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
                   {p.url
                     ? <a class="go" href={p.url} {...(isExternal(p.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>Open {p.name} <span aria-hidden="true">→</span></a>
                     : <span class="no-gate">Not public yet</span>}
+                </div>
                 </div>
               </div>
             </details>
@@ -171,6 +175,8 @@ const isExternal = (url?: string) => !!url && /^https?:/.test(url);
       </ul>
     </section>
   </main>
+
+  <div class="peek" aria-hidden="true"><img alt="" width="960" height="600" /></div>
 
   <footer class="foot">
     <span>© {new Date().getFullYear()} Patrick Freyer</span>
