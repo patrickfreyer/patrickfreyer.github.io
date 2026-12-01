@@ -3,9 +3,11 @@
 #         | landed (finished)
 # group:  agents | wearables | maps | media | mac
 # Codes are three letters, like an airport code. Keep them unique.
+# greet: the postcard's "Greetings from ..." place.
 # Each project's preview image is public/previews/<code>.webp (960x600).
 
 - code: WRW
+  greet: any decade
   name: WorldRewind
   year: 2026
   group: maps
@@ -17,6 +19,7 @@
   gate: worldrewind.com
 
 - code: JMP
+  greet: Option-Space
   name: JumpKey
   year: 2026
   group: mac
@@ -28,6 +31,7 @@
   gate: jumpkey
 
 - code: RCP
+  greet: the meeting room
   name: Room Copilot
   year: 2026
   group: wearables
@@ -37,6 +41,7 @@
   tags: [Smart glasses, Speech, Agents]
 
 - code: LOG
+  greet: 35,000 feet
   name: Flight Log
   year: 2026
   group: maps
@@ -48,6 +53,7 @@
   gate: /flights
 
 - code: DEN
+  greet: Concourse B
   name: Denver Airport Twin
   year: 2026
   group: maps
@@ -59,6 +65,7 @@
   gate: denver-airport
 
 - code: GCC
+  greet: my line of sight
   name: Glasses Command Center
   year: 2026
   group: wearables
@@ -68,6 +75,7 @@
   tags: [Smart glasses, Claude Code, Voice]
 
 - code: FLM
+  greet: the cutting room
   name: Code-built Films
   year: 2026
   group: media
@@ -77,6 +85,7 @@
   tags: [Video, Animation, TTS]
 
 - code: AMM
+  greet: the inbox
   name: Apple Mail MCP
   year: 2025
   group: agents
@@ -88,6 +97,7 @@
   gate: GitHub
 
 - code: NXT
+  greet: the menu bar
   name: WhatsNext
   year: 2025
   group: mac
@@ -97,6 +107,7 @@
   tags: [macOS, Swift, Claude Code]
 
 - code: DOM
+  greet: the card table
   name: Dominion Cards
   year: 2026
   group: media
@@ -106,6 +117,7 @@
   tags: [Image generation, SVG, Print]
 
 - code: POD
+  greet: the morning run
   name: Research Podcaster
   year: 2025
   group: media

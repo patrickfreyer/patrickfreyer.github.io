@@ -19,7 +19,7 @@ import '../styles/home.css';
 
 interface Project {
   code: string; name: string; year: number; group: string; status: string;
-  line: string; detail: string; tags?: string[]; url?: string; gate?: string;
+  line: string; detail: string; greet?: string; tags?: string[]; url?: string; gate?: string;
 }
 const list = projects as Project[];
 const isExternal = (url?: string) => !!url && /^https?:/.test(url);
@@ -134,7 +134,7 @@ const NAME = ['PATRICK', 'FREYER'];
 
     <section id="board" class="board" data-reveal aria-labelledby="board-title">
       <div class="board-head">
-        <h2 id="board-title"><span class="kicker">Departures</span> What I build</h2>
+        <h2 id="board-title"><span class="kicker">Postcards</span> From the places I build</h2>
         <div class="filters" role="group" aria-label="Filter projects">
           {GROUPS.map((g, i) => (
             <button type="button" data-group={g.key} aria-pressed={i === 0 ? 'true' : 'false'}>{g.label}</button>
@@ -142,35 +142,42 @@ const NAME = ['PATRICK', 'FREYER'];
         </div>
       </div>
 
-      <div class="cols" aria-hidden="true">
-        <span>Year</span><span>Flight</span><span></span><span>Project</span><span>Gate</span><span>Status</span>
-      </div>
-
-      <ul class="rows">
-        {list.map((p) => (
-          <li class="row" data-group={p.group} id={`p-${p.code}`}>
-            <details>
-              <summary>
-                <span class="c-year">{p.year}</span>
-                <span class="c-code">{p.code}</span>
-                <span class="c-thumb"><img src={`/previews/${p.code}.webp`} alt="" width="960" height="600" loading="lazy" decoding="async" /></span>
-                <span class="c-name"><b>{p.name}</b><span class="line">{p.line}</span></span>
-                <span class="c-gate">{p.gate ?? '—'}</span>
-                <span class={`c-status st-${p.status}`}><i aria-hidden="true"></i><span class="st-text" data-flap={STATUS[p.status].toUpperCase()}>{STATUS[p.status]}</span></span>
-              </summary>
-              <div class="detail">
-                <figure class="shot"><img src={`/previews/${p.code}.webp`} alt={p.url ? `Screenshot of ${p.name}` : `Illustration of ${p.name}`} width="960" height="600" loading="lazy" decoding="async" /></figure>
-                <div class="detail-body">
-                <p>{p.detail}</p>
-                <div class="detail-foot">
-                  {p.tags && <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
-                  {p.url
-                    ? <a class="go" href={p.url} {...(isExternal(p.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>Open {p.name} <span aria-hidden="true">→</span></a>
-                    : <span class="no-gate">Not public yet</span>}
+      <ul class="rows cards">
+        {list.map((p, i) => (
+          <li class="row" data-group={p.group} id={`p-${p.code}`} style={`--tilt:${[-1.2, .9, -.6, 1.3, -1, .5][i % 6]}deg`}>
+            <article class="postcard" aria-label={p.name}>
+              <div class="pc-face pc-front">
+                <img class="pc-photo" src={`/previews/${p.code}.webp`} alt={p.url ? `Screenshot of ${p.name}` : `Illustration of ${p.name}`} width="960" height="600" loading="lazy" decoding="async" />
+                <div class="pc-greet">
+                  <span class="pc-from">Greetings from {p.greet}</span>
+                  <strong class="pc-name">{p.name}</strong>
                 </div>
+                <span class={`pc-badge st-${p.status}`}><i aria-hidden="true"></i><span class="st-text">{STATUS[p.status]}</span></span>
+                <button type="button" class="pc-turn" aria-expanded="false" aria-controls={`back-${p.code}`}>Turn over <span aria-hidden="true">↻</span></button>
+              </div>
+              <div class="pc-face pc-back" id={`back-${p.code}`}>
+                <div class="pc-msg">
+                  <p class="pc-dear">Dear visitor,</p>
+                  <p class="pc-body">{p.detail}</p>
+                  <p class="pc-sign">Wish you were here. <span>P.</span></p>
+                </div>
+                <div class="pc-addr">
+                  <div class="pc-stamp" aria-hidden="true"><img src={`/previews/${p.code}.webp`} alt="" width="960" height="600" loading="lazy" decoding="async" /><span>{p.code}</span></div>
+                  <div class="pc-postmark" aria-hidden="true"><span>Denver CO</span><b>{p.year}</b><span>{STATUS[p.status]}</span></div>
+                  <dl class="pc-lines">
+                    <div><dt>Flight</dt><dd>{p.code} · {p.year}</dd></div>
+                    <div><dt>Gate</dt><dd>{p.gate ?? 'Not public yet'}</dd></div>
+                    <div><dt>Carrying</dt><dd>{(p.tags ?? []).join(', ')}</dd></div>
+                  </dl>
+                  <div class="pc-actions">
+                    {p.url
+                      ? <a class="go" href={p.url} {...(isExternal(p.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>Visit {p.name} <span aria-hidden="true">→</span></a>
+                      : <span class="no-gate">Private for now</span>}
+                    <button type="button" class="pc-turn back" aria-label={`Turn ${p.name} back over`}>↺</button>
+                  </div>
                 </div>
               </div>
-            </details>
+            </article>
           </li>
         ))}
       </ul>
@@ -247,7 +254,6 @@ const NAME = ['PATRICK', 'FREYER'];
     </div>
   </dialog>
 
-  <div class="peek" aria-hidden="true"><img alt="" width="960" height="600" /></div>
 
   <footer class="foot">
     <span>© {new Date().getFullYear()} Patrick Freyer</span>

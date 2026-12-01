@@ -59,7 +59,7 @@ window.setInterval(tick, 10_000);
 // Filters
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
 const rows = [...document.querySelectorAll<HTMLElement>('.rows .row')];
-rows.forEach((r, i) => r.style.setProperty('--i', String(i)));
+rows.forEach((r, i) => r.style.setProperty('--i', String(i % 2)));
 for (const b of buttons) {
   b.addEventListener('click', () => {
     const g = b.dataset.group;
@@ -176,7 +176,7 @@ if (dlg) {
       const t = document.querySelector<HTMLElement>(href);
       if (t?.classList.contains('row')) {
         for (const b of buttons) if (b.dataset.group === 'all') b.click();
-        t.querySelector('details')?.setAttribute('open', '');
+        const pc = t.querySelector<HTMLElement>('.postcard'); if (pc && window.matchMedia('(min-width: 761px)').matches) window.setTimeout(() => turn(pc, true), 500);
         t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
       }
       t?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -229,8 +229,23 @@ const io = new IntersectionObserver((entries) => {
     io.unobserve(el);
     if (el.id === 'board' && !reduced) el.querySelectorAll<HTMLElement>('.st-text').forEach((s, i) => window.setTimeout(() => scramble(s), 300 + i * 70));
   }
-}, { threshold: 0.12 });
-document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+}, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+document.querySelectorAll('[data-reveal], .rows .row').forEach((el) => io.observe(el));
 
 // Arriving with a project anchor (#p-WRW): open that row
-if (location.hash.startsWith('#p-')) document.querySelector(`${location.hash} details`)?.setAttribute('open', '');
+if (location.hash.startsWith('#p-')) { const pc = document.querySelector<HTMLElement>(`${location.hash} .postcard`); if (pc && window.matchMedia('(min-width: 761px)').matches) window.setTimeout(() => turn(pc, true), 600); }
+
+// Postcards: turn over on click (desktop); the jump palette turns the target card too
+const cards = [...document.querySelectorAll<HTMLElement>('.postcard')];
+const turn = (card: HTMLElement, flip?: boolean) => {
+  const on = flip ?? !card.classList.contains('flipped');
+  card.classList.toggle('flipped', on);
+  card.querySelector('.pc-front .pc-turn')?.setAttribute('aria-expanded', String(on));
+  const target = on ? card.querySelector<HTMLElement>('.pc-back .pc-turn') : card.querySelector<HTMLElement>('.pc-front .pc-turn');
+  window.setTimeout(() => target?.focus({ preventScroll: true }), 300);
+};
+for (const c of cards) {
+  c.querySelectorAll('.pc-turn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); turn(c); }));
+  // clicking anywhere on the picture turns it over, as you would a real card
+  c.querySelector('.pc-front')?.addEventListener('click', () => { if (window.matchMedia('(min-width: 761px)').matches) turn(c, true); });
+}
