@@ -4,9 +4,10 @@
 # group:  agents | wearables | maps | media | mac
 # Codes are three letters, like an airport code. Keep them unique.
 # greet: the postcard's "Greetings from ..." place.
-# Each project's preview image is public/previews/<code>.webp (960x600).
+# Each project's postcard illustration is public/postcards/<code>.webp (1200x750); art: is its alt text.
 
 - code: WRW
+  art: "A globe on a mountaintop circled by a castle, a steam train and a biplane"
   greet: any decade
   name: WorldRewind
   year: 2026
@@ -19,6 +20,7 @@
   gate: worldrewind.com
 
 - code: JMP
+  art: "An astronaut leaping off a giant keyboard key floating in space"
   greet: Option-Space
   name: JumpKey
   year: 2026
@@ -31,6 +33,7 @@
   gate: jumpkey
 
 - code: RCP
+  art: "Round glasses on a meeting table with small cards floating up like balloons"
   greet: the meeting room
   name: Room Copilot
   year: 2026
@@ -41,6 +44,7 @@
   tags: [Smart glasses, Speech, Agents]
 
 - code: LOG
+  art: "A propeller airliner above the clouds at sunset, its contrail looping"
   greet: 35,000 feet
   name: Flight Log
   year: 2026
@@ -53,6 +57,7 @@
   gate: /flights
 
 - code: DEN
+  art: "Denver airport's white tent roof in front of the Rocky Mountains"
   greet: Concourse B
   name: Denver Airport Twin
   year: 2026
@@ -65,6 +70,7 @@
   gate: denver-airport
 
 - code: GCC
+  art: "A hiker in glasses on a ridge, small glowing panels hovering in the air"
   greet: my line of sight
   name: Glasses Command Center
   year: 2026
@@ -75,6 +81,7 @@
   tags: [Smart glasses, Claude Code, Voice]
 
 - code: FLM
+  art: "A film projector throwing a jet engine onto a screen"
   greet: the cutting room
   name: Code-built Films
   year: 2026
@@ -85,6 +92,7 @@
   tags: [Video, Animation, TTS]
 
 - code: AMM
+  art: "A tin robot sorting letters in an old post office"
   greet: the inbox
   name: Apple Mail MCP
   year: 2025
@@ -97,6 +105,7 @@
   gate: GitHub
 
 - code: NXT
+  art: "A lighthouse on the edge of a laptop, shining over a night sea"
   greet: the menu bar
   name: WhatsNext
   year: 2025
@@ -107,6 +116,7 @@
   tags: [macOS, Swift, Claude Code]
 
 - code: DOM
+  art: "Playing cards painted with castles and towns, gold coins beside them"
   greet: the card table
   name: Dominion Cards
   year: 2026
@@ -117,6 +127,7 @@
   tags: [Image generation, SVG, Print]
 
 - code: POD
+  art: "A runner in headphones at sunrise, sound turning into a flock of birds"
   greet: the morning run
   name: Research Podcaster
   year: 2025

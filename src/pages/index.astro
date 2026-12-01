@@ -19,7 +19,7 @@ import '../styles/home.css';
 
 interface Project {
   code: string; name: string; year: number; group: string; status: string;
-  line: string; detail: string; greet?: string; tags?: string[]; url?: string; gate?: string;
+  line: string; detail: string; greet?: string; art?: string; tags?: string[]; url?: string; gate?: string;
 }
 const list = projects as Project[];
 const isExternal = (url?: string) => !!url && /^https?:/.test(url);
@@ -119,7 +119,7 @@ const NAME = ['PATRICK', 'FREYER'];
             {stack.map((p, i) => (
               <li class="sc" data-i={i} style={`--r:${[-3, 4, -6, 2, -2, 5, -4, 3, -5, 1, 6][i % 11]}deg; --x:${[0, 14, -10, 8, -14, 10, -6, 12, -8, 6, -12][i % 11]}px; --y:${[0, -6, 8, -10, 4, -4, 10, -8, 6, -2, 2][i % 11]}px`}>
                 <div class="sc-card paper" data-rough={i % 3}>
-                  <img src={`/previews/${p.code}.webp`} alt="" width="960" height="600" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+                  <img src={`/postcards/${p.code}.webp`} alt="" width="1200" height="750" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
                   <div class="pc-greet"><span class="pc-from">Greetings from {p.greet}</span><strong class="pc-name">{p.name}</strong></div>
                 </div>
               </li>
@@ -152,7 +152,7 @@ const NAME = ['PATRICK', 'FREYER'];
             <article class="postcard" tabindex="0" aria-label={`${p.name} postcard. Press Enter to turn it over.`}>
               <span class="pc-edge" aria-hidden="true"></span>
               <div class="pc-face pc-front paper" data-rough={i % 3}>
-                <img class="pc-photo" src={`/previews/${p.code}.webp`} alt={p.url ? `Screenshot of ${p.name}` : `Illustration of ${p.name}`} width="960" height="600" loading="lazy" decoding="async" />
+                <img class="pc-photo" src={`/postcards/${p.code}.webp`} alt={p.art ?? `Illustrated postcard for ${p.name}`} width="1200" height="750" loading="lazy" decoding="async" />
                 <span class="pc-curl" aria-hidden="true"></span>
                 <div class="pc-greet">
                   <span class="pc-from">Greetings from {p.greet}</span>
@@ -166,7 +166,7 @@ const NAME = ['PATRICK', 'FREYER'];
                   <p class="pc-sign">Wish you were here. <span>P.</span></p>
                 </div>
                 <div class="pc-addr">
-                  <div class="pc-stamp" aria-hidden="true"><img src={`/previews/${p.code}.webp`} alt="" width="960" height="600" loading="lazy" decoding="async" /><span>{p.code}</span></div>
+                  <div class="pc-stamp" aria-hidden="true"><img src={`/postcards/${p.code}.webp`} alt="" width="1200" height="750" loading="lazy" decoding="async" /><span>{p.code}</span></div>
                   <div class="pc-postmark" aria-hidden="true"><span>Denver CO</span><b>{p.year}</b><span>{STATUS[p.status]}</span></div>
                   <p class={`pc-status st-${p.status}`}><i aria-hidden="true"></i><span class="st-text">{STATUS[p.status]}</span></p>
                   <dl class="pc-lines">
