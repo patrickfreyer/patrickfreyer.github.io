@@ -1,7 +1,7 @@
 # The departures board on the home page. One entry per project, newest first.
 # status: live (anyone can use it) | building (in progress) | service (in daily use, not public)
 #         | landed (finished)
-# group:  agents | wearables | maps | media
+# group:  agents | wearables | maps | media | mac
 # Codes are three letters, like an airport code. Keep them unique.
 # Each project's preview image is public/previews/<code>.webp (960x600).
 
@@ -15,6 +15,17 @@
   tags: [Globe, WebGL, History]
   url: https://worldrewind.com
   gate: worldrewind.com
+
+- code: JMP
+  name: JumpKey
+  year: 2026
+  group: mac
+  status: live
+  line: Every menu command, one shortcut away
+  detail: A free, open-source Spotlight alternative for Mac. Press Option-Space in any app and type to reach its menu commands, open windows, menu bar icons, files and folders. Tiny, and it runs on device.
+  tags: [macOS, Swift, Open source]
+  url: https://jumpkey.patrickfreyer.com
+  gate: jumpkey
 
 - code: RCP
   name: Room Copilot
@@ -79,7 +90,7 @@
 - code: NXT
   name: WhatsNext
   year: 2025
-  group: agents
+  group: mac
   status: landed
   line: A menu bar app that tells me what to do next
   detail: A native macOS menu bar app that reads my projects, their git status and open TODOs, and suggests the next most useful task.
