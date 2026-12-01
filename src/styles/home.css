@@ -415,3 +415,49 @@ html.js .rows .row.in { opacity: 1; transform: none; }
 html:has(body.home), body.home { overflow-x: clip; }
 @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } .stack-wrap { width: 100%; } }
 @media (max-width: 520px) { .sc .pc-from { font-size: 16px; } .sc .pc-name { font-size: 28px; } .sc .pc-greet { left: 22px; right: 22px; bottom: 16px; } .stack-wrap { padding: 8px 12px 0 4px; } }
+
+/* ===== Round 7: ghost maps. Faint maps from the flight log fade in, draw, hold and fade out behind sections. ===== */
+.hero, .board, .pass-wrap, .about { position: relative; isolation: isolate; }
+.ghost { --gc: 34s; position: absolute; z-index: -1; pointer-events: none; opacity: 0; aspect-ratio: 3 / 2;
+  animation: gm-cycle var(--gc) ease-in-out var(--gd, 0s) infinite;
+  /* soft edges: the map dissolves into the page instead of ending on a line */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); }
+.ghost svg { display: block; width: 100%; height: 100%; opacity: var(--go, .5); overflow: hidden;
+  animation: gm-drift 90s ease-in-out infinite alternate; }
+.ghost path, .ghost circle { fill: none; stroke: var(--dim); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ghost .g-grat { stroke-opacity: .22; stroke-dasharray: 2 5; }
+.ghost .g-sphere { stroke-opacity: .55; }
+.ghost .g-border { stroke-opacity: .28; }
+.ghost .g-land { stroke-opacity: .75; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: gm-draw var(--gc) ease-out var(--gd, 0s) infinite; }
+.ghost .g-arc { stroke: var(--signal); stroke-opacity: .55; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: gm-arc var(--gc) ease-in-out calc(var(--gd, 0s) + var(--i) * .45s) infinite; }
+.ghost .g-dot { fill: var(--signal); stroke: none; opacity: 0;
+  animation: gm-dot var(--gc) ease-in-out calc(var(--gd, 0s) + var(--i) * .3s) infinite; }
+/* Only run while the section is on screen (home.ts toggles .on); without JS they simply run. */
+html.js .ghost:not(.on), html.js .ghost:not(.on) * { animation-play-state: paused; }
+
+@keyframes gm-cycle { 0% { opacity: 0 } 14% { opacity: 1 } 70% { opacity: 1 } 88%, 100% { opacity: 0 } }
+@keyframes gm-draw { 0% { stroke-dashoffset: 1 } 42%, 100% { stroke-dashoffset: 0 } }
+@keyframes gm-arc { 0%, 18% { stroke-dashoffset: 1 } 36%, 66% { stroke-dashoffset: 0 } 84%, 100% { stroke-dashoffset: -1 } }
+@keyframes gm-dot { 0%, 24% { opacity: 0 } 32%, 64% { opacity: .7 } 80%, 100% { opacity: 0 } }
+@keyframes gm-drift { from { transform: translate(-1.5%, .5%) scale(1) } to { transform: translate(1.5%, -1%) scale(1.04) } }
+
+.gm-hero { width: min(1150px, 92vw); right: -16vw; top: -14%; }
+.gm-board { width: min(1300px, 110vw); left: -18vw; top: 2%; --go: .7; }
+.gm-board2 { width: min(1300px, 110vw); right: -20vw; bottom: 14%; --go: .5; }
+.gm-pass { width: min(1500px, 130vw); left: 50%; top: 50%; translate: -50% -50%; --go: .6; }
+.gm-about { width: min(1000px, 90vw); left: -22vw; top: 50%; translate: 0 -50%; --go: .55; }
+@media (max-width: 760px) {
+  .gm-hero { width: 160vw; right: -60vw; top: 20%; }
+  .gm-board, .gm-board2 { width: 190vw; }
+  .gm-pass { width: 220vw; }
+  .gm-about { width: 170vw; left: -50vw; top: 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost, .ghost * { animation: none !important; }
+  .ghost { opacity: .7; }
+  .ghost .g-land, .ghost .g-arc { stroke-dashoffset: 0; }
+  .ghost .g-dot { opacity: .5; }
+}
