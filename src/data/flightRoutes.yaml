@@ -3758,11 +3758,19 @@
   occasion: "Work"
   travelers: ["Patrick"]
 
-### 2026 December: Amsterdam, Munich
+### 2026 December: Munich, Amsterdam
 
 - origin: "Denver"
+  destination: "Munich"
+  airline: "United"
+  year: 2026
+  month: "December"
+  occasion: "Work"
+  travelers: ["Patrick"]
+
+- origin: "Munich"
   destination: "Amsterdam"
-  airline: "XXX"
+  airline: "KLM"
   year: 2026
   month: "December"
   occasion: "Work"
@@ -3770,7 +3778,7 @@
 
 - origin: "Amsterdam"
   destination: "Munich"
-  airline: "XXX"
+  airline: "KLM"
   year: 2026
   month: "December"
   occasion: "Work"
