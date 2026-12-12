@@ -32,6 +32,19 @@
   url: https://jumpkey.patrickfreyer.com
   gate: jumpkey
 
+- code: UND
+  art: "A vintage microphone on a desk by an open harbour window, paper birds flying off it toward a typewriter"
+  greet: hold fn
+  name: Undersay
+  year: 2026
+  group: mac
+  status: live
+  line: Dictation for Mac that never leaves the Mac
+  detail: A free, open-source dictation app for Mac. Hold fn to type by voice in any app, transcribe meetings and remember who said what. Everything runs on device.
+  tags: [macOS, Speech, Open source]
+  url: https://undersay.patrickfreyer.com
+  gate: undersay
+
 - code: RCP
   art: "Round glasses on a meeting table with small cards floating up like balloons"
   greet: the meeting room
