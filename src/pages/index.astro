@@ -50,7 +50,7 @@ const palette = [
   ...list.map((p) => ({ k: 'Project', t: p.name, s: p.line, href: p.url ?? `#p-${p.code}`, code: p.code, ext: isExternal(p.url) })),
   { k: 'Page', t: 'Flight log', s: 'Every flight since 2000 on a globe', href: '/flights/', code: 'LOG', ext: false },
   { k: 'Action', t: 'Email my AI assistant', s: 'assistant@patrickfreyer.com', href: 'mailto:assistant@patrickfreyer.com', code: '@', ext: false },
-  { k: 'Section', t: 'About', s: 'The pilot', href: '#about', code: '§', ext: false },
+  { k: 'Section', t: 'About', s: 'A bit about me', href: '#about', code: '§', ext: false },
   { k: 'Section', t: 'Contact', s: 'Get in touch', href: '#contact', code: '§', ext: false },
 ];
 
@@ -59,8 +59,8 @@ const NAME = ['PATRICK', 'FREYER'];
 ---
 
 <BaseLayout
-  title="Patrick Freyer | Generative AI builder, developer and strategist"
-  description="Patrick Freyer builds AI products, agents, smart-glasses apps and interactive maps. A board of everything he has shipped and is building."
+  title="Patrick Freyer"
+  description="Side projects by Patrick Freyer: agents, smart-glasses apps, Mac tools, maps and films."
   bodyClass="home"
 >
   <Fragment slot="head">
@@ -99,8 +99,8 @@ const NAME = ['PATRICK', 'FREYER'];
             ))}
           </h1>
           <p class="lede">
-            Generative AI builder, developer and strategist.
-            <em>I make agents, smart-glasses apps, Mac tools, maps and films, and send postcards from each.</em>
+            I like building things with AI, mostly to scratch my own itch.
+            <em>Agents, smart-glasses apps, Mac tools, maps and films, each with its own postcard.</em>
           </p>
           <div class="hero-cta">
             <a class="btn primary" href="mailto:assistant@patrickfreyer.com">Email my AI assistant</a>
@@ -219,7 +219,7 @@ const NAME = ['PATRICK', 'FREYER'];
     <section id="about" class="about" data-reveal aria-labelledby="about-title">
       <img src="/assets/profile.png" alt="A marble bust of Patrick Freyer" width="975" height="926" loading="lazy" />
       <div>
-        <h2 id="about-title"><span class="kicker">About</span> The pilot</h2>
+        <h2 id="about-title"><span class="kicker">About</span> Hi, I'm Patrick</h2>
         <p class="about-text">{about.about_text.replace(/\s+/g, ' ').replace('...', '…')}</p>
       </div>
     </section>
